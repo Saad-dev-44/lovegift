@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>PixelCrush art sheet (dev only)</title>
+<style>
+  body { margin: 0; padding: 16px; background: #ffe9f0; font: 12px/1.4 monospace; color: #3b2238; }
+  h2 { margin: 18px 0 6px; font-size: 13px; }
+  .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-end; }
+  canvas { image-rendering: pixelated; background: #fff6f8; border: 1px solid #f3c2d2; }
+</style>
+</head>
+<body>
+<p>Dev-only page: every generated sprite, for checking the pixel art. Not part of the production build.</p>
+<div id="out"></div>
+<script type="module" src="/dev/art.ts"></script>
+</body>
+</html>
