@@ -1,100 +1,117 @@
-# PixelCrush
+# PixelCrush: The Loyalty Test
 
-A website where someone builds a tiny retro video game about their relationship and sends it to their partner as a gift. Launch theme: Valentine's Day.
+A flirty pixel-art loyalty test you make for your partner and send as a link. They play it on their phone, and **every answer comes back to you live**. It ends with your big question ("Will you be my Valentine?") and a certificate they'll want to share.
 
-**Status: Milestone 1 of 6.** The game is playable with a hardcoded sample couple: title screen, 3 levels, the big question, fireworks, the finale and music. The builder, paywall, backend and landing page come in the next milestones.
+- **Put it online:** [DEPLOY.md](DEPLOY.md) (step by step, no coding)
+- **Sell it:** [LAUNCH.md](LAUNCH.md) (Valentine's 2027 campaign plan)
 
-## Milestones
+## How it works
 
-| # | What | Status |
+1. **The buyer makes a test** at `/create` (free, no account): two pixel characters, then the rounds. Every round comes pre-filled with ideas they can keep, edit or replace.
+2. **They preview it for free**, then unlock it for **$12** on Gumroad. The page unlocks by itself after payment, or they paste the license key.
+3. **They send the link** (WhatsApp button, copy, or share sheet). The link preview shows the couple under a **LOYALTY TEST** banner.
+4. **The partner plays.** The first screen tells them every answer goes to the buyer.
+5. **The buyer watches their private results page** (`/s/…`) fill up live: every answer, how long they hesitated, the points lost and the final score.
+6. **At the end the partner gets a "Test {name} back 😏" button**, which opens the builder with the roles swapped. That's the viral loop.
+
+### The rounds
+
+| Round | What happens | Points lost |
 | --- | --- | --- |
-| M1 | Game playable locally with a hardcoded couple (3 levels, ending, music) | Done |
-| M2 | Builder, character creator, live preview | Next |
-| M3 | Cloudflare Functions + KV, Gumroad unlock, status page | |
-| M4 | Landing page, /demo, record mode, Arabic + RTL, Open Graph, legal pages | |
-| M5 | Deploy to Cloudflare Pages from GitHub | |
-| M6 | Full QA on phones, both languages, paid/unpaid, refunds, long names, emojis | |
+| Oath | Hold the heart to swear to answer honestly | – |
+| 📱 The phone check | Three notifications: you, the ex, the crush. Which do they open first? Then the ex texts again: block, leave on read, or reply | ex first −12, crush first −8, read −4, reply −15 |
+| ⚡ Choose. Fast. | "You or a free trip to Paris?" in 5 seconds | the other option −7, the crush −9, time up −5, slow −3 |
+| 🧠 Do you even know me? | Your quiz: one right answer, one or two wrong ones | wrong −5 |
+| 🚨 Lie detector | Yes/no confessions. The pixel machine flags some NO answers **at random**, for fun (this is disclosed) | flag −4 |
+| 🐛 Would you still love me if… | "…I was a worm?" | "no" −6 |
+| Verdict | The score counts down from 100% (never below 35%) to a title: CERTIFIED LOYAL 💯, LOYAL (MOSTLY) 😇, LOYAL… BUT SUSPICIOUS 🤨, UNDER INVESTIGATION 🕵️ or WE NEED TO TALK 😤 | – |
+| 💘 The question | Your big question, with a NO button that runs away | – |
+| Finale | Your last note and the certificate | – |
 
-## File structure
+The scoring lives in `src/shared/answers.ts` and is shared by the browser and the server, so the results page and the game always agree.
 
-```
-index.html              Landing page (placeholder until M4)
-game.html               The game page, served at /demo and /g/:id
-vite.config.ts          Build config + the pretty URLs for local dev
-public/                 Static files copied as-is (favicon; later _redirects, robots.txt)
-dev/art.html            Dev-only sprite sheet viewer (not in the production build)
-src/
-  shared/               Plain data + logic shared by the browser and (in M3) the server
-    config.ts           GameConfig type, length limits, sanitizer, memory-heart mapping
-    palette.ts          Skin tones, hair/cloth colours, hair styles, outfits
-    themes.ts           Theme data: colours, level looks, texts (add Birthday etc. here)
-    i18n.ts             UI strings in English and Arabic (feminine/masculine forms)
-    sample.ts           The demo couple (English and Arabic)
-  game/
-    index.ts            startGame(): boots Phaser + the HTML overlay
-    context.ts          Per-play state: config, theme, strings, audio, options
-    constants.ts        Physics and screen constants
-    levels.ts           The 3 level layouts as data
-    art/                Every sprite drawn in code (characters, hearts, ground, sky, decor)
-    audio/              Web Audio chiptune synth + original songs as note data
-    scenes/             Phaser scenes: Boot, Title, Level, Ending, shared backdrop
-    ui/overlay.ts       HTML layer: title, HUD, memory cards, the YES/NO question, finale
-  pages/                Entry scripts for each HTML page
-  styles/               CSS (pixel buttons/cards, game overlay) and self-hosted fonts
-functions/              (M3) Cloudflare Pages Functions: the API
-```
-
-No image or audio files: every sprite is generated from code at startup and the music is synthesized live, so everything is original and the whole game is ~360 KB to download.
+**Honesty built in:** the player is told up front that answers are sent, and the phone, the ex and the lie detector are clearly a game. The results page and the FAQ say the lie detector is random. No real messages are read or sent.
 
 ## Run it on your computer
 
-You need **Node.js 20 or newer** once: download the "LTS" installer from https://nodejs.org and click through it.
+You need **Node.js 22** once (the "LTS" installer from nodejs.org).
 
-1. Download this repository (green **Code** button on GitHub, then **Download ZIP**, and unzip it), or `git clone` it.
-2. Open a terminal in the project folder (on Windows: open the folder, click the address bar, type `cmd`, press Enter. On a Mac: right-click the folder in Finder, then **New Terminal at Folder**).
-3. Install the dependencies (only the first time):
+1. Download the repository (green **Code** button → **Download ZIP**, then unzip it) or `git clone` it.
+2. Open a terminal in the project folder. On Windows: open the folder, click the address bar, type `cmd`, press Enter. On a Mac: right-click the folder → **New Terminal at Folder**.
+3. Install the dependencies (first time only):
 
    ```bash
    npm install
    ```
 
-4. Start the local server:
+4. Start the local site:
 
    ```bash
    npm run dev
    ```
 
-5. Open **http://localhost:5173/demo** in your browser.
+5. Open **http://localhost:5173**.
 
-### Play it on your phone
+The local site runs the real backend too: tests are saved in `.dev-data/kv.json`. To unlock a test locally, use the license key **`PIXEL-TEST-KEY`**.
 
-While `npm run dev` is running, the terminal shows a **Network** address such as `http://192.168.1.23:5173/`. With your phone on the **same Wi-Fi**, open that address followed by `/demo` (for example `http://192.168.1.23:5173/demo`).
+**On your phone:** while `npm run dev` runs, the terminal shows a **Network** address like `http://192.168.1.23:5173/`. Open it on a phone on the same Wi-Fi.
 
-## Handy test links
+## Useful links (locally or on your live site)
 
-| Link | What it does |
+| Link | What it shows |
 | --- | --- |
-| `/demo` | The full game from the title screen |
-| `/demo?lang=ar` | The Arabic sample couple, right-to-left |
-| `/demo?auto=1` | The game plays itself (the base of the M4 record mode) |
-| `/demo?level=2` | Start at level 2 (also `1`, `3`) |
-| `/demo?level=end` | Jump straight to the question |
-| `/demo?preview=1` | Free-preview behaviour: stops after level 1 |
-| `/g/anything` | Same game page (will load a saved game in M3) |
-| `/dev/art.html` | Every generated character look (dev only) |
+| `/` | Landing page; `/?lang=ar` for Arabic |
+| `/create` | The builder |
+| `/demo` | A sample test you can play; `?lang=ar` for Arabic |
+| `/demo?record=1` | 9:16 record mode: tap once and it plays itself, for screen recordings |
+| `/demo?auto=1` | Plays itself straight away (used on the landing page) |
+| `/demo?at=tot` | Jump to a round: `phone`, `tot`, `quiz`, `lie`, `still`, `verdict`, `question` |
+| `/demo?theme=proposal` | Themes: `valentine`, `proposal`, `anniversary` |
+| `/g/<id>` | A real test (what the partner opens) |
+| `/s/<statusId>` | The buyer's private live results page |
+| `/og/demo.png` | The link-preview picture (`/og/<id>.png` for a real test) |
+| `/privacy`, `/terms`, `/refund` | Legal pages (EN/AR) |
 
 ## Commands
 
 ```bash
-npm run dev        # local server with hot reload
+npm run dev        # local site + backend, with hot reload
 npm run build      # type-check + production build into dist/
-npm run preview    # serve the production build locally
+npm run preview    # production build on Cloudflare's own runtime (wrangler), port 8788
 npm run typecheck  # TypeScript only
 ```
 
-## How the game works
+## What to change where
 
-- **Controls:** the player walks right automatically; tap anywhere (or Space / Up arrow) to jump, tap again in the air for a double jump. Taps just before landing and just after walking off a ledge still count.
-- **Impossible to lose:** falling into a gap respawns you just before it, and after 2 falls at the same gap a bridge of hearts appears. Walking into a step shows a hint, then hops for you.
-- **Hearts and memories:** each level has 5 hearts (15 total). The buyer writes up to 5 memories, so the memories ride on 5 special golden hearts spread across the levels (2 in level 1, 2 in level 2, 1 late in level 3); the other hearts are bonus hearts. Any heart you miss flies to you at the end of the level, so every memory is always shown.
-- **Ending:** the NO button runs away from the mouse and from fingers, shrinks and changes its text, while YES grows. After 12 tries NO gives up and turns into a second YES.
+| I want to change… | File |
+| --- | --- |
+| Price, contact email, refund days | `src/site/brand.ts` (the price must match Gumroad) |
+| Pre-filled ideas (EN/AR) | `src/shared/presets.ts` |
+| Points lost per answer, the score floor, the titles' thresholds | `src/shared/answers.ts` |
+| Game text (EN/AR, gendered Arabic) | `src/shared/i18n.ts` and `src/shared/themes.ts` |
+| Landing page text | `src/site/home-strings.ts` |
+| Builder text | `src/site/strings.ts` |
+| Results page text | `src/pages/status.ts` (the `REPORT` table) |
+| Privacy / terms / refund text | `src/site/legal.ts` |
+| Link-preview wording | `src/shared/share.ts` |
+
+## How it's built
+
+- **Front end:** Vite + TypeScript, no framework. The game is plain HTML/CSS with one canvas for effects. All art is drawn in code (pixel characters, hearts, the world) and the chiptune music is synthesised live (`src/game/audio`). There are no image or audio files, and nothing is copied from another game.
+- **Fonts:** Press Start 2P, VT323 and Cairo (all OFL), self-hosted.
+- **Back end:** Cloudflare Pages Functions in `functions/`, storage in Workers KV (binding `GAMES`).
+  - `POST /api/games`, `PUT /api/games/:id`: save a test. Text is cleaned and length-limited by `sanitizeConfig`.
+  - `POST /api/unlock`: check a Gumroad license key (one key unlocks one test).
+  - `POST /api/gumroad-ping`: Gumroad calls this after a sale, so the test unlocks itself.
+  - `POST /api/answer`: the partner's progress and answers, validated and capped on the server.
+  - `GET /api/status/:sid`: the results page data.
+  - `/g/:id`, `/s/:sid`, `/demo`: the pages, with the link-preview tags filled in on the server.
+  - `/og/:id.png`: the link-preview picture, drawn on the server.
+- **Safety:** user text is cleaned on the server and only ever inserted as text, never as HTML. There are per-IP rate limits and a strict Content-Security-Policy (`public/_headers`, `functions/_lib/page.ts`). Edit tokens stay in the buyer's browser, license keys are stored only as hashes, and unpaid tests are deleted after 60 days.
+- **Size:** about 520 KB for the whole site. The game page is about 17 KB of gzipped JavaScript plus fonts.
+
+## Known limits
+
+- **"Live" can lag:** Workers KV is eventually consistent, so the results page can be up to about a minute behind when the buyer and partner are far apart. Usually it's a few seconds.
+- **Refunds don't lock the test by themselves.** See DEPLOY.md → "If something goes wrong".
+- **Free Cloudflare plan:** about 75–100 played tests a day. Upgrade to Workers Paid ($5/month) before a big push (DEPLOY.md, Part G).

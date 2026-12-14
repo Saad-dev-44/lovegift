@@ -10,7 +10,7 @@ import type { Handler } from '../../_lib/types';
 export const onRequestPost: Handler = async ({ request, env }) => {
   if (await rateLimited(request, 'create', 20, 3600)) return tooMany();
   const body = await readJson(request);
-  if (!body) return fail(400, 'bad_request', 'Your game couldn’t be saved. Refresh the page and try again.');
+  if (!body) return fail(400, 'bad_request', 'Your test couldn’t be saved. Refresh the page and try again.');
   const now = Date.now();
   const editToken = randomId(TOKEN_LEN);
   const rec: GameRecord = {

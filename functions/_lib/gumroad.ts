@@ -59,10 +59,10 @@ export async function verifyLicense(env: Env, licenseKey: string): Promise<Licen
   }
   const p = data.purchase ?? {};
   if (p.refunded || p.chargebacked || (p.disputed && !p.dispute_won)) {
-    return { ok: false, code: 'refunded', message: 'This purchase was refunded or disputed, so it can’t unlock a game.' };
+    return { ok: false, code: 'refunded', message: 'This purchase was refunded or disputed, so it can’t unlock a test.' };
   }
   if ((data.uses ?? 1) > 1) {
-    return { ok: false, code: 'used', message: 'This key has already unlocked a game. Each purchase unlocks one game.' };
+    return { ok: false, code: 'used', message: 'This key has already unlocked a test. Each purchase unlocks one test.' };
   }
   return { ok: true, saleId: p.sale_id };
 }

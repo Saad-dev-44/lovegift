@@ -6,7 +6,7 @@ import { fail, json, rateLimited, readJson, tooMany } from '../../_lib/http';
 import { checkEditToken, getGame, publicGame, saveGame } from '../../_lib/store';
 import type { Handler } from '../../_lib/types';
 
-const notFound = () => fail(404, 'not_found', 'This game doesn’t exist or has expired.');
+const notFound = () => fail(404, 'not_found', 'This test doesn’t exist or has expired.');
 
 export const onRequestGet: Handler<'id'> = async ({ env, params }) => {
   const rec = await getGame(env, String(params.id));
@@ -20,7 +20,7 @@ export const onRequestPut: Handler<'id'> = async ({ request, env, params }) => {
   const rec = await getGame(env, String(params.id));
   if (!rec) return notFound();
   if (!(await checkEditToken(rec, body.editToken))) {
-    return fail(403, 'forbidden', 'This browser can’t edit that game. Open your private edit link instead.');
+    return fail(403, 'forbidden', 'This browser can’t edit that test. Open your private edit link instead.');
   }
   rec.config = sanitizeConfig(body.config);
   rec.updatedAt = Date.now();

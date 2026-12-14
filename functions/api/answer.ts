@@ -20,7 +20,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const type = body?.type;
   if (!body || (type !== 'open' && type !== 'yes' && type !== 'progress')) return fail(400, 'bad_request', 'Bad request.');
   const rec = await getGame(env, String(body.id ?? ''));
-  if (!rec) return fail(404, 'not_found', 'This game doesn’t exist or has expired.');
+  if (!rec) return fail(404, 'not_found', 'This test doesn’t exist or has expired.');
   const now = Date.now();
   let changed = false;
   if (!rec.openedAt) {

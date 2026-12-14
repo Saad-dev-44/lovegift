@@ -86,7 +86,7 @@ async function realGame(id: string): Promise<void> {
             config.lang === 'ar'
               ? `${config.from.name} ${config.from.gender === 'f' ? 'ما زالت تجهّز' : 'ما زال يجهّز'} هذا الاختبار. ${config.to.gender === 'f' ? 'عودي' : 'عُد'} قريبًا 👀`
               : `${config.from.name} is still finishing this test. Check back soon 👀`,
-          actions: [{ label: config.lang === 'ar' ? 'اصنع لعبتك' : 'Make your own', href: '/?ref=preview' }],
+          actions: [{ label: config.lang === 'ar' ? 'اصنع اختبارك' : 'Make your test', href: '/?ref=preview' }],
         };
   }
   const handle = startGame(stage, config, opts);

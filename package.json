@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "PixelCrush: a custom retro mini video game you gift to someone you love.",
+  "description": "PixelCrush: a flirty pixel-art loyalty test you make for your partner. Every answer comes back to you live.",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc --noEmit && vite build",

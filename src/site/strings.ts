@@ -420,3 +420,25 @@ export function applyLang(lang: Lang): void {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
 }
+
+/** Arabic versions of the API's error messages, by error code (the server answers in English). */
+const AR_ERRORS: Record<string, string> = {
+  missing: 'الصق مفتاح الترخيص من إيصال Gumroad.',
+  invalid: 'لم نجد هذا المفتاح. انسخه مرة أخرى من رسالة إيصال Gumroad.',
+  used: 'هذا المفتاح فتح اختبارًا من قبل. كل عملية شراء تفتح اختبارًا واحدًا.',
+  refunded: 'تم استرداد هذه العملية أو الاعتراض عليها، لذلك لا يمكنها فتح اختبار.',
+  unavailable: 'لم نتمكن من الوصول إلى Gumroad للتحقق من المفتاح. حاول بعد دقيقة.',
+  not_configured: 'الدفع غير مفعّل بعد. حاول لاحقًا.',
+  not_found: 'هذا الاختبار غير موجود أو انتهت صلاحيته.',
+  forbidden: 'هذا المتصفح لا يستطيع تعديل هذا الاختبار. افتح رابط التعديل الخاص بك.',
+  bad_request: 'لم نتمكن من حفظ التغييرات. حدّث الصفحة وحاول مرة أخرى.',
+  rate_limited: 'محاولات كثيرة في وقت قصير. انتظر بضع دقائق ثم حاول.',
+  offline: 'يبدو أنك غير متصل بالإنترنت. تحقق من الاتصال وحاول مرة أخرى.',
+  server: 'حدث خطأ من جهتنا. حاول بعد دقيقة.',
+};
+
+/** The message to show for a failed API call, in the page's language. */
+export function errorMessage(lang: Lang, code: string | undefined, fallback: string | undefined): string {
+  if (lang === 'ar') return AR_ERRORS[code ?? ''] ?? 'حدث خطأ ما. حاول مرة أخرى.';
+  return fallback || 'Something went wrong. Try again.';
+}

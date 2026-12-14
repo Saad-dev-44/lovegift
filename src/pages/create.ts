@@ -30,7 +30,7 @@ import { ApiError, createGame, fetchGame, unlockGame, updateGame } from '../site
 import { footer, header, heartIcon } from '../site/chrome';
 import { $, copyText, debounce, h, toast } from '../site/dom';
 import { clearDraft, loadDraft, myGame, rememberGame, saveDraft, type SavedGame } from '../site/storage';
-import { applyLang, list, pageLang, QUESTION_IDEAS, rememberLang, s, THEME_LABELS, type SiteKey } from '../site/strings';
+import { applyLang, errorMessage, list, pageLang, QUESTION_IDEAS, rememberLang, s, THEME_LABELS, type SiteKey } from '../site/strings';
 
 type Step = 1 | 2 | 3 | 4;
 type Who = 'from' | 'to';
@@ -86,7 +86,7 @@ function changed(): void {
 }
 
 function showError(err: unknown): void {
-  toast(err instanceof ApiError ? err.message : 'Something went wrong. Try again.', 'error');
+  toast(err instanceof ApiError ? errorMessage(lang, err.code, err.message) : errorMessage(lang, undefined, undefined), 'error');
   setSave('draft');
 }
 
@@ -753,6 +753,7 @@ function unlocked(): void {
   if (!game) return;
   game = { ...game, paid: true };
   rememberGame(game);
+  document.querySelector('.toast-site')?.classList.remove('show');
   burst();
   renderApp();
   void ensurePreview(true);

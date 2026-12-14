@@ -16,7 +16,7 @@ export async function unlockGame(env: Env, rec: GameRecord, rawKey: unknown): Pr
   const keyHash = await sha256(key);
   const owner = await env.GAMES.get(`lic:${keyHash}`);
   if (owner && owner !== rec.id) {
-    return { ok: false, status: 409, code: 'used', message: 'This key has already unlocked a game. Each purchase unlocks one game.' };
+    return { ok: false, status: 409, code: 'used', message: 'This key has already unlocked a test. Each purchase unlocks one test.' };
   }
   let test = false;
   if (!owner) {

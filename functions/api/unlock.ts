@@ -11,9 +11,9 @@ export const onRequestPost: Handler = async ({ request, env }) => {
   const body = await readJson(request);
   if (!body) return fail(400, 'bad_request', 'Something went wrong. Refresh the page and try again.');
   const rec = await getGame(env, String(body.id ?? ''));
-  if (!rec) return fail(404, 'not_found', 'This game doesn’t exist or has expired.');
+  if (!rec) return fail(404, 'not_found', 'This test doesn’t exist or has expired.');
   if (!(await checkEditToken(rec, body.editToken))) {
-    return fail(403, 'forbidden', 'This browser can’t unlock that game. Open your private edit link instead.');
+    return fail(403, 'forbidden', 'This browser can’t unlock that test. Open your private edit link instead.');
   }
   const result = await unlockGame(env, rec, body.licenseKey);
   return result.ok ? json({ ok: true, paid: true }) : fail(result.status, result.code, result.message);

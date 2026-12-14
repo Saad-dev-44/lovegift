@@ -1,11 +1,13 @@
-// The couple under a big heart in their theme's world: one 150 x 79 picture,
-// painted with the game's own pixel-art code. Used for link previews (on the
-// server) and for the theme pictures on the landing page (in the browser).
+// The link-preview picture: a "LOYALTY TEST" banner over the couple in their
+// theme's world. One 150 x 79 picture, painted with the game's own pixel-art
+// code, on the server (see card.ts).
 
-import { drawPortrait } from '../game/art/characters';
-import { cloudPuffy, farLayer, groundCanvas, GROUND_HEADROOM, heartBig, heartSmall, LAYER_W, nearLayer, sky, sun } from '../game/art/world';
+import { drawPortrait, OUTLINE } from '../game/art/characters';
+import { makeCanvas } from '../game/art/pixels';
+import { cloudPuffy, farLayer, groundCanvas, GROUND_HEADROOM, heartSmall, LAYER_W, nearLayer, sky, sun, type Art } from '../game/art/world';
 import type { GameConfig } from '../shared/config';
-import { getTheme } from '../shared/themes';
+import { getTheme, type Theme } from '../shared/themes';
+import { titleBitmap } from './title';
 
 export const SCENE_W = 150;
 export const SCENE_H = 79;
@@ -29,13 +31,43 @@ export function paintScene(config: GameConfig, draw: (art: HTMLCanvasElement, x:
   at(drawPortrait(config.from.look, 1, 'idle0', false), 38, base - 31);
   at(drawPortrait(config.to.look, 1, 'cheer', true), 80, base - 31);
 
-  at(heartBig(theme), (SCENE_W - 17) / 2, 16);
   const small = heartSmall(theme);
   for (const [x, y] of [
-    [54, 11],
-    [88, 8],
-    [24, 24],
-    [112, 26],
+    [69, 42],
+    [14, 34],
+    [125, 36],
   ])
     at(small, x, y);
+
+  const title = banner(titleBitmap(config.lang), theme);
+  at(title, (SCENE_W - title.width + 2) / 2, 3);
+}
+
+/** A tilted-tape style banner (drawn straight: pixel art does not rotate) with white lettering. */
+function banner(rows: string[], theme: Theme): Art {
+  const padX = 6;
+  const padY = 4;
+  const w = rows[0].length + padX * 2;
+  const h = rows.length + padY * 2;
+  const [c, ctx] = makeCanvas(w + 2, h + 2);
+  const { heart, heartLight, heartDark } = theme.colors;
+  ctx.fillStyle = OUTLINE;
+  ctx.fillRect(2, 2, w, h);
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = heart;
+  ctx.fillRect(1, 1, w - 2, h - 2);
+  ctx.fillStyle = heartLight;
+  ctx.fillRect(1, 1, w - 2, 1);
+  ctx.fillStyle = heartDark;
+  ctx.fillRect(1, h - 2, w - 2, 1);
+  for (const [color, dy] of [
+    [heartDark, 1],
+    ['#ffffff', 0],
+  ] as const) {
+    ctx.fillStyle = color;
+    rows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) if (row[x] === '#') ctx.fillRect(padX + x, padY + y + dy, 1, 1);
+    });
+  }
+  return c;
 }
