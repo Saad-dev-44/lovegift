@@ -99,6 +99,18 @@ function demo(): void {
   const config: GameConfig = { ...base, theme: THEME_IDS.includes(theme as ThemeId) ? (theme as ThemeId) : base.theme };
   if (config.lang === 'ar') document.documentElement.lang = 'ar';
   const record = params.has('record');
+  const embed = params.has('embed');
+  if (embed) {
+    // Inside the landing page: links open in the page itself, not the frame.
+    document.addEventListener(
+      'click',
+      (e) => {
+        const a = (e.target as Element | null)?.closest?.('a');
+        if (a) a.target = '_top';
+      },
+      true,
+    );
+  }
   if (record) {
     document.body.classList.add('record-mode');
     stage.classList.add('force-portrait');
@@ -107,7 +119,9 @@ function demo(): void {
     startGame(stage, config, {
       autoplay: record || params.has('auto'),
       record,
-      hideMute: record,
+      hideMute: record || embed,
+      // ?loop=1: start over a while after the YES (the landing page hero).
+      onAnswer: params.has('loop') ? () => window.setTimeout(() => location.reload(), 9000) : undefined,
       preview: params.has('preview'),
       startAt: startAt(params.get('at')),
       makeYoursUrl: params.has('embed') ? '/create?ref=landing' : '/create?ref=demo',

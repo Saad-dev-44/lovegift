@@ -167,6 +167,20 @@ body.site {
   text-decoration: underline;
 }
 
+.small-cta {
+  margin: 0;
+  white-space: nowrap;
+  min-height: 40px !important;
+  padding: 0.5em 0.9em;
+  font-size: 11px !important;
+}
+
+@media (max-width: 480px) {
+  .small-cta {
+    display: none !important;
+  }
+}
+
 /* ------------------------------------------------------------ footer */
 
 .site-foot {
@@ -352,4 +366,49 @@ textarea.input {
   .toast-site {
     transition: none;
   }
+}
+
+/* ------------------------------------------------------------ legal pages */
+
+.legal-wrap {
+  display: grid;
+  justify-items: center;
+  padding: clamp(20px, 5vw, 56px) 14px 64px;
+}
+
+.legal {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 760px);
+}
+
+.legal h1 {
+  font-size: clamp(22px, 4vw, 30px);
+}
+
+.legal h2 {
+  margin-top: 10px;
+  font-size: 15px;
+}
+
+:lang(ar) .legal h2 {
+  font-size: 21px;
+}
+
+.legal section {
+  display: grid;
+  gap: 8px;
+}
+
+.legal-updated {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.legal-intro {
+  font-size: 19px;
+}
+
+:lang(ar) .small-cta {
+  font-size: 15px !important;
 }

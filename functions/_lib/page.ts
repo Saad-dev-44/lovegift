@@ -5,6 +5,10 @@ import type { GameConfig } from '../../src/shared/config';
 import { lookVersion, shareDescription, shareTitle } from '../../src/shared/share';
 import type { Env } from './types';
 
+/** Same policy as public/_headers: only our own scripts, inline JSON data is not executed. */
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'";
+
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 }
@@ -76,6 +80,9 @@ export async function renderPage(
       'cache-control': 'no-store',
       'x-content-type-options': 'nosniff',
       'referrer-policy': 'no-referrer',
+      'x-frame-options': 'SAMEORIGIN',
+      'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+      'content-security-policy': CSP,
     },
   });
 }

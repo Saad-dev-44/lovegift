@@ -3,17 +3,34 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#ff4f8b" />
-    <title>PixelCrush: make a tiny video game for someone you love</title>
+    <meta name="theme-color" content="#2e1a33" />
+    <title>PixelCrush: make them take a loyalty test 👀</title>
+    <meta name="description" content="Write a flirty loyalty test, send it as a link and watch every answer come back live. A pixel game for couples, in English and Arabic." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PixelCrush" />
+    <meta property="og:title" content="PixelCrush: make them take a loyalty test 👀" />
+    <meta property="og:description" content="You write it. They play it. Every answer comes straight back to you, live." />
+    <meta property="og:image" content="/og/demo.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="632" />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
-  <body class="home-page">
-    <main class="home">
-      <h1>PixelCrush</h1>
-      <p>Make a tiny retro video game about your relationship and send it to someone you love.</p>
-      <p><a class="px-btn" href="/demo">Play the demo</a></p>
-      <p class="small">The full landing page arrives in milestone 4.</p>
+  <body class="site home-page">
+    <div id="head"></div>
+    <main id="app">
+      <noscript>
+        <section class="hero">
+          <div class="hero-inner">
+            <div class="hero-copy">
+              <h1 class="hero-title">Make them take a loyalty test.</h1>
+              <p class="hero-sub">You write it. They play it. Every answer comes straight back to you, live. This site needs JavaScript turned on.</p>
+            </div>
+          </div>
+        </section>
+      </noscript>
     </main>
+    <div id="foot"></div>
     <script type="module" src="/src/pages/home.ts"></script>
   </body>
 </html>

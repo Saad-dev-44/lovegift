@@ -1,0 +1,6 @@
+# Test links (/g/...) stay crawlable so WhatsApp, iMessage and X can show the
+# link preview; the pages themselves carry "noindex".
+User-agent: *
+Allow: /
+Disallow: /s/
+Disallow: /api/

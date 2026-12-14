@@ -10,28 +10,27 @@ export function shareTitle(c: GameConfig): string {
   if (c.lang === 'ar') {
     const made = c.from.gender === 'f' ? 'صنعت' : 'صنع';
     const you = c.to.gender === 'f' ? 'لكِ' : 'لكَ';
-    return `${to}، ${from} ${made} ${you} شيئًا 💌`;
+    return `${to}، ${from} ${made} ${you} اختبار ولاء 👀`;
   }
-  return `${to}, ${from} made you something 💌`;
+  return `${to}, ${from} made you a loyalty test 👀`;
 }
 
 export function shareDescription(c: GameConfig): string {
+  const from = c.from.name;
   if (c.lang === 'ar') {
-    return c.to.gender === 'f'
-      ? 'لعبة فيديو صغيرة صُنعت من أجلكِ أنتِ فقط. المسي للعب.'
-      : 'لعبة فيديو صغيرة صُنعت من أجلك أنت فقط. المس للعب.';
+    return c.to.gender === 'f' ? `كل إجابة تصل مباشرة إلى ${from}. هل ستنجحين؟` : `كل إجابة تصل مباشرة إلى ${from}. هل ستنجح؟`;
   }
-  return 'A tiny video game, made just for you. Tap to play.';
+  return `Every answer goes straight to ${from}. Think you’ll pass?`;
 }
 
-/** The message the buyer sends with the link. Short, warm, no spoilers. */
+/** The message the buyer sends with the link: a playful dare, no spoilers. */
 export function shareMessage(c: GameConfig, url: string): string {
   if (c.lang === 'ar') {
     return c.to.gender === 'f'
-      ? `صنعتُ لكِ شيئًا صغيرًا 💌 افتحيه عندما يكون لديكِ دقيقتان: ${url}`
-      : `صنعتُ لك شيئًا صغيرًا 💌 افتحه عندما يكون لديك دقيقتان: ${url}`;
+      ? `صنعتُ لكِ اختبار ولاء 👀 لنرَ إن كنتِ ستنجحين: ${url}`
+      : `صنعتُ لك اختبار ولاء 👀 لنرَ إن كنت ستنجح: ${url}`;
   }
-  return `I made you something 💌 Open it when you have 2 minutes: ${url}`;
+  return `I made you a loyalty test 👀 Let’s see if you pass: ${url}`;
 }
 
 /** A hash of what the preview image shows, so its URL changes when the look changes. */
