@@ -135,6 +135,7 @@ export const SONGS = {
   level1: MAIN,
   level2: variant(MAIN, { transpose: 2, bpm: 132 }),
   level3: variant(MAIN, { transpose: -3, bpm: 118, lead: 'pulse12', drums: 0.22 }),
+  test: variant(MAIN, { transpose: -2, bpm: 112, lead: 'pulse12', drums: 0.32 }),
   question: TENDER,
   win: WIN,
   celebrate: variant(MAIN, { bpm: 142, transpose: 5 }),

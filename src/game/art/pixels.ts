@@ -3,7 +3,16 @@
 
 export type RGB = [number, number, number];
 
+type CanvasFactory = (w: number, h: number) => [HTMLCanvasElement, CanvasRenderingContext2D];
+let factory: CanvasFactory | null = null;
+
+/** Lets the server draw the same art into a software canvas (see src/og/raster.ts). */
+export function setCanvasFactory(f: CanvasFactory | null): void {
+  factory = f;
+}
+
 export function makeCanvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  if (factory) return factory(Math.max(1, Math.ceil(w)), Math.max(1, Math.ceil(h)));
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.ceil(w));
   c.height = Math.max(1, Math.ceil(h));

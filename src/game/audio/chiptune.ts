@@ -214,6 +214,27 @@ export class Chiptune {
     o.stop(t + Math.max(attack + decay, dur) + release + 0.02);
   }
 
+  /** A short band-passed noise swell (burner roar, wind). */
+  private noiseBurst(bus: AudioNode, t: number, len: number, freq: number, vol: number): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = this.noise;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.setValueAtTime(freq, t);
+    f.frequency.exponentialRampToValueAtTime(freq * 1.8, t + len);
+    f.Q.value = 0.7;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + len * 0.3);
+    g.gain.exponentialRampToValueAtTime(0.001, t + len);
+    src.connect(f);
+    f.connect(g);
+    g.connect(bus);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + len + 0.02);
+  }
+
   private drum(bus: AudioNode, kind: string, t: number, vol: number): void {
     const ctx = this.ctx!;
     if (kind === 'k') {
@@ -399,6 +420,35 @@ export class Chiptune {
       case 'tap':
         this.tone(bus, 'pulse50', n('C6'), t, 0.04, 0.08, { decay: 0.02, sustain: 0.3 });
         break;
+      case 'burner':
+        this.noiseBurst(bus, t, 0.22, 900, 0.16);
+        this.tone(bus, 'triangle', 110, t, 0.18, 0.12, { slideTo: 170, decay: 0.05, sustain: 0.6 });
+        break;
+      case 'bounce':
+        this.tone(bus, 'triangle', 300, t, 0.14, 0.22, { slideTo: 520, decay: 0.04, sustain: 0.5 });
+        break;
+      case 'whoosh':
+        this.noiseBurst(bus, t, 0.35, 2400, 0.08);
+        this.tone(bus, 'pulse12', 420, t, 0.3, 0.06, { slideTo: 880, decay: 0.08, sustain: 0.5 });
+        break;
+      case 'twinkle':
+        seq('pulse12', ['E7', 'B6', 'G#7'], 0.05, 0.08, 0.12);
+        break;
+      case 'buzz':
+        this.tone(bus, 'pulse50', 92, t, 0.09, 0.18, { decay: 0.02, sustain: 0.9 });
+        this.tone(bus, 'pulse50', 92, t + 0.14, 0.09, 0.18, { decay: 0.02, sustain: 0.9 });
+        break;
+      case 'drum':
+        this.drum(bus, 's', t, 0.35);
+        break;
+      case 'thump':
+        this.drum(bus, 'k', t, 0.6);
+        this.noiseBurst(bus, t, 0.18, 500, 0.2);
+        break;
+      case 'chime':
+        seq('triangle', ['G5', 'B5', 'D6', 'G6', 'B6', 'D7'], 0.07, 0.2, 0.3);
+        seq('pulse12', ['G6', 'B6', 'D7', 'G7'], 0.1, 0.06, 0.3);
+        break;
     }
   }
 }
@@ -418,4 +468,20 @@ export type SfxName =
   | 'dodge'
   | 'grow'
   | 'firework'
-  | 'tap';
+  | 'tap'
+  | 'burner'
+  | 'bounce'
+  | 'whoosh'
+  | 'twinkle'
+  | 'chime'
+  | 'buzz'
+  | 'drum'
+  | 'thump';
+
+let shared: Chiptune | null = null;
+
+/** One audio engine per page, reused when the builder restarts the preview. */
+export function sharedAudio(): Chiptune {
+  if (!shared) shared = new Chiptune();
+  return shared;
+}

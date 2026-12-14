@@ -1,50 +1,64 @@
-// Shared state for one play-through: the buyer's config, theme, strings,
-// audio and the DOM overlay. Phaser scenes reach it through the game registry.
+// Shared state for one play-through of a Loyalty Test: the buyer's config,
+// theme, strings, audio, the answers so far and a kill switch that stops every
+// timer and listener when the game is destroyed (the builder restarts it).
 
-import type Phaser from 'phaser';
-import { memorySlots, type GameConfig } from '../shared/config';
+import type { Answers } from '../shared/answers';
+import { scoreOf } from '../shared/answers';
+import type { GameConfig } from '../shared/config';
 import { fill, makeT, pick, type Translator } from '../shared/i18n';
 import { getTheme, type Gendered, type Theme, type ThemeText } from '../shared/themes';
-import { Chiptune, type SfxName } from './audio/chiptune';
+import { sharedAudio, type SfxName } from './audio/chiptune';
 import { SONGS, type SongName } from './audio/songs';
-import type { Overlay } from './ui/overlay';
 
-export type StartAt = 'title' | 'level1' | 'level2' | 'level3' | 'ending';
+export type Stage = 'title' | 'phone' | 'tot' | 'quiz' | 'lie' | 'still' | 'verdict' | 'question';
 
 export interface GameOptions {
-  /** Free preview: only level 1, then the paywall screen. */
+  /** Free preview: the title and round 1 only, then the paywall card. */
   preview?: boolean;
-  /** The game plays itself (record mode and automated tests). */
+  /** The game plays itself (record mode, the landing page demo, tests). */
   autoplay?: boolean;
-  /** Skip straight to a level (handy while testing). */
-  startAt?: StartAt;
-  renderer?: 'auto' | 'canvas';
-  /** Called once when the recipient taps "start" (the game was opened). */
+  /** Skip straight to a part of the test (handy while testing). */
+  startAt?: Stage;
+  /** Called once when the player starts the test (the game was opened). */
   onStart?: () => void;
-  /** Called when the recipient presses YES. */
+  /** Called after every round with all the answers so far. */
+  onProgress?: (answers: Answers) => void;
+  /** Called when the player presses YES to the big question. */
   onAnswer?: (info: { noAttempts: number }) => void;
-  /** Called when the free preview ends (after level 1). */
+  /** Called when the free preview ends. */
   onPreviewEnd?: () => void;
   /** Where "make one for someone" links to. */
   makeYoursUrl?: string;
+  /** For the real player: "Test {from} back" links here. */
+  replyUrl?: string;
+  /** Tell the player their answers reached the buyer. */
+  answerShared?: boolean;
+  /** Hide the sound button (record mode). */
+  hideMute?: boolean;
+  /** Inside another page (the builder): keys only count while the game has focus. */
+  embedded?: boolean;
+  /** Record mode: autoplay, but the title waits for one real click (so audio can start). */
+  record?: boolean;
+  /** What the card at the end of the free preview says and offers. */
+  previewEnd?: PreviewEndContent;
 }
 
-export interface MemoryRef {
+export interface PreviewEndContent {
+  title: string;
   text: string;
-  n: number;
-  total: number;
+  actions: Array<{ label: string; href?: string; onClick?: () => void; primary?: boolean }>;
 }
 
 export class GameContext {
   readonly theme: Theme;
   readonly text: ThemeText;
   readonly t: Translator;
-  readonly audio = new Chiptune();
-  readonly slots: number[];
-  ui!: Overlay;
-  game!: Phaser.Game;
+  readonly audio = sharedAudio();
+  readonly abort = new AbortController();
+  answers: Answers = {};
   noAttempts = 0;
   started = false;
+  private timers = new Set<number>();
 
   constructor(
     readonly config: GameConfig,
@@ -53,16 +67,66 @@ export class GameContext {
     this.theme = getTheme(config.theme);
     this.text = this.theme.text[config.lang] ?? this.theme.text.en;
     this.t = makeT(config.lang, config.to.gender);
-    this.slots = memorySlots(config.memories.length);
     // Safety net: if the first tap could not start audio, any later tap will.
     const resume = () => {
       if (this.started && this.audio.ctx && this.audio.ctx.state !== 'running' && !document.hidden) void this.audio.ctx.resume();
     };
-    window.addEventListener('pointerup', resume, { passive: true });
-    window.addEventListener('keydown', resume);
+    this.on(window, 'pointerup', resume, { passive: true });
+    this.on(window, 'keydown', resume);
   }
 
-  /** Text addressed to the recipient, from a theme string. */
+  get alive(): boolean {
+    return !this.abort.signal.aborted;
+  }
+
+  get auto(): boolean {
+    return !!this.opts.autoplay;
+  }
+
+  get score(): number {
+    return scoreOf(this.config, this.answers);
+  }
+
+  /** Resolves after `ms`; never resolves once the game is destroyed. */
+  wait(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      if (!this.alive) return;
+      const id = window.setTimeout(() => {
+        this.timers.delete(id);
+        if (this.alive) resolve();
+      }, ms);
+      this.timers.add(id);
+    });
+  }
+
+  /** setTimeout that is cleared when the game is destroyed. */
+  later(ms: number, fn: () => void): number {
+    const id = window.setTimeout(() => {
+      this.timers.delete(id);
+      if (this.alive) fn();
+    }, ms);
+    this.timers.add(id);
+    return id;
+  }
+
+  cancel(id: number): void {
+    window.clearTimeout(id);
+    this.timers.delete(id);
+  }
+
+  /** addEventListener that is removed when the game is destroyed. */
+  on(target: EventTarget, type: string, fn: (e: Event) => void, opts: AddEventListenerOptions = {}): void {
+    target.addEventListener(type, fn, { ...opts, signal: this.abort.signal });
+  }
+
+  destroy(): void {
+    this.abort.abort();
+    for (const id of this.timers) window.clearTimeout(id);
+    this.timers.clear();
+    this.audio.stop();
+  }
+
+  /** Text addressed to the player, from a theme string. */
   say(value: Gendered, vars: Record<string, string | number> = {}): string {
     return fill(pick(value, this.config.to.gender), vars);
   }
@@ -76,16 +140,8 @@ export class GameContext {
     return this.say(labels[Math.min(i, labels.length - 1)]);
   }
 
-  /** The memory carried by heart `heartIndex` of level `level` (0-based), if any. */
-  memoryFor(level: number, heartIndex: number): MemoryRef | null {
-    const global = level * 5 + heartIndex;
-    const k = this.slots.indexOf(global);
-    if (k < 0) return null;
-    return { text: this.config.memories[k], n: k + 1, total: this.config.memories.length };
-  }
-
-  isMemoryHeart(level: number, heartIndex: number): boolean {
-    return this.slots.includes(level * 5 + heartIndex);
+  progress(): void {
+    this.opts.onProgress?.(structuredClone(this.answers));
   }
 
   music(name: SongName, onEnd?: () => void): void {
@@ -95,8 +151,15 @@ export class GameContext {
   sfx(name: SfxName): void {
     this.audio.sfx(name);
   }
-}
 
-export function getCtx(scene: Phaser.Scene): GameContext {
-  return scene.registry.get('ctx') as GameContext;
+  vibrate(pattern: number | number[]): void {
+    // Browsers refuse (and log an error) until the player has tapped once.
+    const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+    if (this.audio.muted || this.auto || (ua && !ua.hasBeenActive)) return;
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+      /* not supported */
+    }
+  }
 }

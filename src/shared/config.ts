@@ -37,17 +37,39 @@ export interface Person {
   look: Look;
 }
 
+/** One "How well do you know me?" question: the right answer and 1-2 wrong ones. */
+export interface QuizItem {
+  q: string;
+  right: string;
+  wrong: string[];
+}
+
+/**
+ * A Loyalty Test. `from` (the buyer) writes it, `to` takes it. Every list may
+ * be empty: a round with nothing in it is skipped. The phone check, the
+ * verdict and the big question are always there.
+ */
 export interface GameConfig {
-  v: 1;
+  v: 2;
   theme: ThemeId;
   lang: Lang;
-  /** The buyer: the character you play, walking towards `to`. */
+  /** The buyer, who made the test and gets every answer. */
   from: Person;
-  /** The person the game is for: waits at the end of level 3. */
+  /** The person taking the test. */
   to: Person;
   /** YYYY-MM-DD, or '' when unknown. */
   metDate: string;
-  memories: string[];
+  /** Their celebrity crush: "{from} or {crush}?" ('' skips that card). */
+  crush: string;
+  /** "{from} or ...?" rivals, e.g. "a free trip to Paris". */
+  tot: string[];
+  /** "How well do you know me?" questions. */
+  quiz: QuizItem[];
+  /** Lie detector: flirty yes/no confessions. */
+  confess: string[];
+  /** "Would you still love me if I ..." endings, e.g. "was a worm". */
+  still: string[];
+  /** Shown after they say YES. */
   joke: string;
   /** '' means "use the theme's default question". */
   question: string;
@@ -56,8 +78,16 @@ export interface GameConfig {
 /** Lengths are counted in visible characters (an emoji counts as one). */
 export const LIMITS = {
   name: 20,
-  memory: 90,
-  memories: 5,
+  crush: 24,
+  tot: 5,
+  totText: 40,
+  quiz: 5,
+  quizQ: 70,
+  quizA: 32,
+  confess: 3,
+  confessText: 90,
+  still: 4,
+  stillText: 50,
   joke: 120,
   question: 70,
 } as const;
@@ -153,24 +183,44 @@ export function cleanDate(v: unknown): string {
   return v;
 }
 
+function cleanList(v: unknown, max: number, len: number): string[] {
+  return (Array.isArray(v) ? v : [])
+    .map((x) => cleanText(x, len))
+    .filter((x) => x.length > 0)
+    .slice(0, max);
+}
+
+function cleanQuiz(v: unknown): QuizItem[] {
+  const out: QuizItem[] = [];
+  for (const raw of Array.isArray(v) ? v : []) {
+    const o = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const q = cleanText(o.q, LIMITS.quizQ);
+    const right = cleanText(o.right, LIMITS.quizA);
+    const wrong = cleanList(o.wrong, 2, LIMITS.quizA).filter((w) => w.toLowerCase() !== right.toLowerCase());
+    if (q && right && wrong.length) out.push({ q, right, wrong });
+    if (out.length >= LIMITS.quiz) break;
+  }
+  return out;
+}
+
 /**
  * Turns any untrusted JSON into a valid GameConfig. Never throws: anything
  * missing or invalid falls back to a safe default.
  */
 export function sanitizeConfig(input: unknown): GameConfig {
   const o = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
-  const memories = (Array.isArray(o.memories) ? o.memories : [])
-    .map((m) => cleanText(m, LIMITS.memory))
-    .filter((m) => m.length > 0)
-    .slice(0, LIMITS.memories);
   return {
-    v: 1,
+    v: 2,
     theme: cleanEnum(o.theme, THEME_IDS, DEFAULT_THEME),
     lang: cleanEnum(o.lang, ['en', 'ar'] as const, 'en'),
     from: cleanPerson(o.from, 'Me', 'm'),
     to: cleanPerson(o.to, 'You', 'f'),
     metDate: cleanDate(o.metDate),
-    memories,
+    crush: cleanText(o.crush, LIMITS.crush),
+    tot: cleanList(o.tot, LIMITS.tot, LIMITS.totText),
+    quiz: cleanQuiz(o.quiz),
+    confess: cleanList(o.confess, LIMITS.confess, LIMITS.confessText),
+    still: cleanList(o.still, LIMITS.still, LIMITS.stillText),
     joke: cleanText(o.joke, LIMITS.joke),
     question: cleanText(o.question, LIMITS.question),
   };
@@ -183,21 +233,4 @@ export function daysTogether(metDate: string, now = new Date()): number | null {
   const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   const days = Math.floor((today - start) / 86_400_000);
   return days >= 0 ? days : null;
-}
-
-/**
- * Which of the 15 hearts (3 levels x 5) carry a memory card, for 0-5 memories.
- * Level 1 always gets one or two so the free preview shows the idea, and the
- * last memory lands late in level 3, just before the couple meets.
- */
-export function memorySlots(count: number): number[] {
-  const table: Record<number, number[]> = {
-    0: [],
-    1: [4],
-    2: [3, 13],
-    3: [3, 8, 13],
-    4: [1, 4, 8, 13],
-    5: [1, 4, 6, 9, 13],
-  };
-  return table[Math.max(0, Math.min(5, count))];
 }
